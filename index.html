@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Financie">
+<link rel="apple-touch-icon" href="ikona-180.png"><link rel="manifest" href="manifest.json">
+<title>Financie</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1f1f1f;color:#eee;font:16px -apple-system,system-ui,sans-serif}
+form,#w{width:min(330px,86vw);text-align:center}
+h1{font-size:22px;margin:0 0 6px}p{color:#aaa;font-size:14px;margin:0 0 18px}
+input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:10px;border:1px solid #555;background:#2b2b2b;color:#fff}
+button{width:100%;margin-top:12px;font-size:17px;padding:12px;border:0;border-radius:10px;background:#3a7bd5;color:#fff}
+#m{min-height:20px;color:#f88;font-size:14px;margin-top:12px}
+</style></head><body>
+<form id="f" hidden><h1>Marekove financie</h1><p>Prvé spustenie: vlož kľúč z GitHubu (začína github_pat_). Zadáš ho len raz.</p>
+<input id="tk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+<button>Uložiť a otvoriť</button><div id="m"></div></form>
+<div id="w">Načítavam…</div>
+<script>
+(function(){
+var REPO='designcizmar-ctrl/financie-data';
+var $=function(i){return document.getElementById(i)};
+function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsS(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function gh(tok,path){return fetch('https://api.github.com/repos/'+REPO+'/contents/'+path+'?t='+Date.now(),{cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github.raw'}}).then(function(r){if(r.status===401||r.status===403||r.status===404){var e=new Error('kluc');e.kluc=1;throw e}if(!r.ok)throw new Error('net');return r.text()})}
+function start(tok,fresh){
+ var shim=fetch('shim.js',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){lsS('mf_shim',t);return t}).catch(function(){var c=lsG('mf_shim');if(c)return c;throw new Error('Appka sa nenačítala. Skontroluj internet.')});
+ var data=Promise.all([gh(tok,'app.html'),gh(tok,'snap.json')]).then(function(a){lsS('mf_app',a[0]);lsS('mf_snap',a[1]);lsS('mf_kedy',new Date().toISOString());return {app:a[0],snap:a[1],off:false}}).catch(function(e){if(e.kluc)throw e;var a=lsG('mf_app'),s=lsG('mf_snap');if(a&&s)return {app:a,snap:s,off:true};throw new Error('Bez internetu a bez uložených dát.')});
+ return Promise.all([shim,data]).then(function(x){
+  var d=x[1],h=d.app,cfg='<script>window.__MF__={repo:'+JSON.stringify(REPO)+',token:'+JSON.stringify(tok)+',snap:'+d.snap.replace(/<\//g,'<\\/')+',off:'+d.off+'};<\/script>';
+  var css='<style>#mfsync{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:99;background:#333;color:#fff;font:13px system-ui;padding:6px 12px;border-radius:14px}#wmic{display:none!important}</style>';
+  var inj='<meta name="apple-mobile-web-app-capable" content="yes">'+css+cfg+'<script>'+x[0].replace(/<\/script/gi,'<\\/script')+'<\/script>';
+  var i=h.toLowerCase().indexOf('<script');h=h.slice(0,i)+inj+h.slice(i);
+  document.open();document.write(h);document.close()})}
+function ask(msg){$('w').hidden=true;$('f').hidden=false;$('m').textContent=msg||''}
+$('f').addEventListener('submit',function(e){e.preventDefault();var t=$('tk').value.trim();$('m').textContent='Overujem…';gh(t,'snap.json').then(function(){lsS('mf_tok',t);return start(t)}).catch(function(e){$('m').textContent=e.kluc?'Kľúč nefunguje. Skontroluj ho.':(e.message||'Chyba')})});
+var tok=lsG('mf_tok');
+if(!tok)ask();else start(tok).catch(function(e){if(e.kluc){lsS('mf_tok',null);ask('Kľúč už neplatí, vlož nový.')}else $('w').textContent=e.message||'Chyba'});
+})();
+</script></body></html>
