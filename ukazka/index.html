@@ -753,7 +753,7 @@ function v2wish(){const n=WL.filter(w=>w.status==='erledigt'&&!w.gesehen).length
 function vUeb2(){let h=vUeb().replace('<div class="kp k3">','<div class="kp k3 v2kp">');const a=h.indexOf('<div class="hs">'),b=h.indexOf('<div class="kp',a);if(a>=0&&b>a)h=h.slice(0,a)+h.slice(b);
  const c=h.indexOf('<section class="band" style="padding-bottom:0"><div class="wrap acc');if(c>=0){const d=h.indexOf('</section>',c);if(d>c)h=h.slice(0,c)+h.slice(d+10)}
  const i=h.indexOf('</section>');if(i<0)return h;const t=N.tipps||[];
- return h.slice(0,i+10)+`<section class="band v2ov"><div class="wrap v2g">${v2wish()}${v2coto()}${v2accs()}${v2next()}${v2spar()}</div></section>`+h.slice(i+10)+`<section class="band" style="padding-top:0"><div class="wrap"><div class="v2card"><button type="button" class="v2kv v2lnk" data-dmon><span>📊 Výdavky po mesiacoch</span><b>›</b></button>${t.length?`<button type="button" class="v2kv v2lnk" data-dtips><span>💡 Tipy od Clauda</span><b>${t.length} ›</b></button>`:''}</div></div></section>`}
+ return h.slice(0,i+10)+`<section class="band v2ov"><div class="wrap v2g">${v2wish()}${v2accs()}${v2next()}${v2spar()}</div></section>`+h.slice(i+10)+`<section class="band" style="padding-top:0"><div class="wrap"><div class="v2card"><button type="button" class="v2kv v2lnk" data-dmon><span>📊 Výdavky po mesiacoch</span><b>›</b></button>${t.length?`<button type="button" class="v2kv v2lnk" data-dtips><span>💡 Tipy od Clauda</span><b>${t.length} ›</b></button>`:''}</div></div></section>`}
 /* --- udalosti --- */
 document.addEventListener('click',e=>{const T=e.target;
  if(T.closest('[data-dvback]')){e.preventDefault();dvBack();return}
