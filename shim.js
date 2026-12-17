@@ -36,4 +36,29 @@ document.addEventListener('DOMContentLoaded',function(){scan(document);new Mutat
 window.claude={use:function(n){return Promise.resolve(n==='db'?db:n==='assets'?assets:null)}};
 document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='mfsync';b.hidden=true;document.body.appendChild(b);flush()});
 window.addEventListener('online',flush);
+
+/* --- aktualizácie (kontrola každú minútu a pri návrate do appky) --- */
+var shaApp=null,shaSnap=null,codeNew=false,dataNew=null;
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function blobSha(t){try{if(t==null||!window.crypto||!crypto.subtle)return Promise.resolve(null);var u=new TextEncoder().encode(t),h=new TextEncoder().encode('blob '+u.length+'\0'),a=new Uint8Array(h.length+u.length);a.set(h);a.set(u,h.length);return crypto.subtle.digest('SHA-1',a).then(hex)}catch(e){return Promise.resolve(null)}}
+function rawLS(k){try{return localStorage.getItem(k)}catch(e){return null}}
+var ready=Promise.all([blobSha(rawLS('mf_app')),blobSha(rawLS('mf_snap'))]).then(function(a){shaApp=a[0];shaSnap=a[1]});
+function editing(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;var d=document.querySelector('dialog[open]');return !!d}
+function applyData(txt,sha){var o;try{o=JSON.parse(txt)}catch(e){return}var ap={};(o._applied||[]).forEach(function(i){ap[i]=1});delete o._applied;
+ Object.keys(o).forEach(function(c){S[c]=o[c]});pend=pend.filter(function(p){return !ap[p.id]});lsS('mf_pend',pend);pend.forEach(function(p){apply(p)});
+ try{localStorage.setItem('mf_snap',txt);localStorage.setItem('mf_kedy',new Date().toISOString())}catch(e){}shaSnap=sha;dataNew=null;
+ Object.keys(dl).forEach(function(k){var a=k.split('/');(dl[k]||[]).forEach(function(f){try{f(docSnap(a[0],a[1]))}catch(e){}})});Object.keys(cl).forEach(function(c){(cl[c]||[]).forEach(function(f){try{f(qs(c))}catch(e){}})});upBar()}
+function upBar(){var b=document.getElementById('mfupd');if(!b)return;b.hidden=!(codeNew||dataNew)}
+var chk=false;function check(){if(chk||!navigator.onLine)return;chk=true;ready.then(function(){return fetch(API+'?ref=main&t='+Date.now(),{cache:'no-store',headers:{Authorization:'Bearer '+T,Accept:'application/vnd.github+json'}})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(L){var m={};L.forEach(function(f){m[f.name]=f.sha});
+  if(shaApp&&m['app.html']&&m['app.html']!==shaApp)codeNew=true;
+  if(shaSnap&&m['snap.json']&&m['snap.json']!==shaSnap&&(!dataNew||dataNew.sha!==m['snap.json'])){var sh=m['snap.json'];return fetch(API+'snap.json?t='+Date.now(),{cache:'no-store',headers:{Authorization:'Bearer '+T,Accept:'application/vnd.github.raw'}}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){dataNew={sha:sh,txt:t}})}}).then(function(){if(dataNew&&!codeNew&&!editing())applyData(dataNew.txt,dataNew.sha);upBar()}).catch(function(){}).then(function(){chk=false})}
+function doUpdate(){try{if(!document.body.classList.contains('lk'))sessionStorage.setItem('mfUnl',String(Date.now()+30000))}catch(e){}var a=document.activeElement;if(a&&a.blur)a.blur();var b=document.getElementById('mfupd');if(b)b.textContent='Aktualizujem…';
+ setTimeout(function(){if(codeNew||!dataNew){location.reload()}else{applyData(dataNew.txt,dataNew.sha);if(b){b.innerHTML=BAR;b.hidden=true}}},400)}
+window.__mfUpdate=function(){codeNew=true;doUpdate()};
+var BAR='<span>Je k dispozícii aktualizácia</span><button type="button">Aktualizovať</button>';
+document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='mfupd';b.hidden=true;b.innerHTML=BAR;b.addEventListener('click',function(e){if(e.target.closest('button'))doUpdate()});document.body.appendChild(b);setTimeout(check,4000)});
+setInterval(check,60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
+window.addEventListener('focus',check);
+document.addEventListener('focusout',function(){setTimeout(function(){if(dataNew&&!codeNew&&!editing())applyData(dataNew.txt,dataNew.sha)},300)});
 })();
