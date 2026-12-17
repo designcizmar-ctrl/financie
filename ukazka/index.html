@@ -288,7 +288,7 @@ body.dvo{overflow:hidden}body.dvo .fab,body.dvo .cfab{display:none}
 .v2gbar{height:10px;border-radius:6px;background:var(--mist);overflow:hidden;margin:6px 0 8px}.v2gbar i{display:block;height:100%;background:var(--g);border-radius:6px}.v2grow{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}.v2grow b{color:var(--ink);font-size:16px}
 .v2sub>span,.v2coto .v2kv>span{flex:1 1 auto!important;min-width:0}.v2sub>b,.v2coto .v2kv>b{flex:none;white-space:nowrap!important;overflow-wrap:normal!important}
 .v2sub>b{display:block!important;text-align:right}.v2sub>b small{display:block}
-.ist [data-gein],.mist [data-gein]{display:none!important}input.act[data-gc]{cursor:pointer}
+.ist [data-gein],.mist [data-gein]{display:none!important}input.act[data-gc]{pointer-events:none}td:has(>input.act),.mrt:has(>input.act){cursor:pointer}
 /* ===== farby ===== */
 :root{--hero:linear-gradient(140deg,#00b36a 0%,#00915a 100%);--pg:light-dark(#f4f7f5,#07130d);--g1:#00a862}
 html[data-akc=indigo]{--g:#6366f1;--g1:#4f46e5;--hero:linear-gradient(135deg,#7c6cff 0%,#5546e8 45%,#2e1f9e 100%);--bg:light-dark(#fff,#0a0b17);--pg:light-dark(#f4f4fa,#0a0b17);--ink:light-dark(#0d0d17,#ecedfb);--mut:light-dark(#5c5f73,#a2a5c4);--line:light-dark(#e5e6f0,#22244a);--mist:light-dark(#eeeeff,#161838);--card:light-dark(#fff,#11132b);--sh:light-dark(0 1px 3px rgba(30,30,80,.08),0 0 0 transparent)}
@@ -804,7 +804,7 @@ function v2coto(){const lim=new Date(Date.now()-45*864e5).toISOString().slice(0,
  return `<div class="v2card v2coto"><div class="v2ch"><b>Čo to bolo?</b><span class="mut" style="font-size:13px">${L.length}× doplniť</span></div>${L.slice(0,5).map(t=>`<button type="button" class="v2kv v2lnk" data-tx="${esc(t.m)}:${t.i}"><span>${esc(dt(t.d))} · ${esc(t.t||t.k||'?')}<small>${esc(t.u||'')}${t.kk?' ··'+esc(t.kk):''}</small></span><b>${V2(-t.a)} ›</b></button>`).join('')}</div>`}
 document.addEventListener('click',e=>{const T=e.target;if(T.closest('[data-goaled]')){V2GE=true;render();return}if(T.closest('[data-goalx]')){V2GE=false;if(db)db.doc('einstellungen/haupt').update({ciel:null}).catch(()=>{});N.ciel=null;render();return}
  if(T.closest('[data-goalsave]')){const s=+(document.getElementById('gs').value||'').replace(',','.');if(!(s>0)){toast('Zadaj sumu');return}const c={suma:Math.round(s*100)/100,do:document.getElementById('gd').value||'',nazov:(document.getElementById('gn').value||'').trim()};N.ciel=c;V2GE=false;if(db)db.doc('einstellungen/haupt').update({ciel:c}).then(()=>toast('Cieľ uložený ✓')).catch(er=>toast('Chyba: '+er.message));render()}});
-document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('input.act[data-gc]');if(!x)return;const[i,k]=x.dataset.gc.split(':').map(Number);const r=N.budget&&N.budget.rows[i];if(r&&r.typ==='ein'){e.preventDefault();x.blur();try{gInShow(i,k)}catch(er){}}},true);
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('td,.mrt');const x=c&&c.querySelector('input.act[data-gc]');if(!x)return;const[i,k]=x.dataset.gc.split(':').map(Number);const r=N.budget&&N.budget.rows[i];if(r&&r.typ==='ein'){e.preventDefault();try{gInShow(i,k)}catch(er){}}},true);
 
 }
 </script>
