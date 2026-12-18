@@ -48,10 +48,10 @@ function applyData(txt,sha){var o;try{o=JSON.parse(txt)}catch(e){return}var ap={
  Object.keys(o).forEach(function(c){S[c]=o[c]});pend=pend.filter(function(p){return !ap[p.id]});lsS('mf_pend',pend);pend.forEach(function(p){apply(p)});
  try{localStorage.setItem('mf_snap',txt);localStorage.setItem('mf_kedy',new Date().toISOString())}catch(e){}shaSnap=sha;dataNew=null;
  Object.keys(dl).forEach(function(k){var a=k.split('/');(dl[k]||[]).forEach(function(f){try{f(docSnap(a[0],a[1]))}catch(e){}})});Object.keys(cl).forEach(function(c){(cl[c]||[]).forEach(function(f){try{f(qs(c))}catch(e){}})});upBar()}
-function upBar(){var b=document.getElementById('mfupd');if(!b)return;b.hidden=!(codeNew||dataNew)}
+function upBar(){var b=document.getElementById('mfupd');if(!b)return;var on=!!(codeNew||dataNew);if(on&&!b.querySelector('button[disabled]')){var t=b.querySelector('span');if(t)t.textContent=codeNew?'Je k dispozícii aktualizácia':'Sú nové údaje'}b.hidden=!on}
 var chk=false;function check(){if(chk||!navigator.onLine)return;chk=true;ready.then(function(){return fetch(API+'?ref=main&t='+Date.now(),{cache:'no-store',headers:{Authorization:'Bearer '+T,Accept:'application/vnd.github+json'}})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(L){var m={};L.forEach(function(f){m[f.name]=f.sha});
   if(shaApp&&m['app.html']&&m['app.html']!==shaApp)codeNew=true;
-  if(shaSnap&&m['snap.json']&&m['snap.json']!==shaSnap&&(!dataNew||dataNew.sha!==m['snap.json'])){var sh=m['snap.json'];return fetch(API+'snap.json?t='+Date.now(),{cache:'no-store',headers:{Authorization:'Bearer '+T,Accept:'application/vnd.github.raw'}}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){dataNew={sha:sh,txt:t}})}}).then(function(){if(dataNew&&!codeNew&&!editing())applyData(dataNew.txt,dataNew.sha);upBar()}).catch(function(){}).then(function(){chk=false})}
+  if(shaSnap&&m['snap.json']&&m['snap.json']!==shaSnap&&(!dataNew||dataNew.sha!==m['snap.json'])){var sh=m['snap.json'];return fetch(API+'snap.json?t='+Date.now(),{cache:'no-store',headers:{Authorization:'Bearer '+T,Accept:'application/vnd.github.raw'}}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){dataNew={sha:sh,txt:t}})}}).then(function(){upBar()}).catch(function(){}).then(function(){chk=false})}
 function doUpdate(){try{if(!document.body.classList.contains('lk'))sessionStorage.setItem('mfUnl',String(Date.now()+30000))}catch(e){}var a=document.activeElement;if(a&&a.blur)a.blur();var b=document.getElementById('mfupd');if(b)b.textContent='Aktualizujem…';
  setTimeout(function(){if(codeNew||!dataNew){location.reload()}else{applyData(dataNew.txt,dataNew.sha);if(b){b.innerHTML=BAR;b.hidden=true}}},400)}
 window.__mfUpdate=function(){codeNew=true;doUpdate()};
@@ -60,5 +60,5 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
 setInterval(check,60000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
 window.addEventListener('focus',check);
-document.addEventListener('focusout',function(){setTimeout(function(){if(dataNew&&!codeNew&&!editing())applyData(dataNew.txt,dataNew.sha)},300)});
+
 })();
